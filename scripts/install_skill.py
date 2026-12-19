@@ -85,7 +85,7 @@ RETRY_BASE_DELAY = 1.5
 #: 复制时丢弃的目录：`.git` 是 clone 残留，其余是缓存/虚拟环境，与技能无关。
 IGNORE_DIRS = frozenset({
     ".git", ".hg", ".svn", "__pycache__", ".pytest_cache", ".mypy_cache",
-    ".ruff_cache", ".dsh-tmp", ".venv", "venv", ".idea", ".vscode",
+    ".ruff_cache", ".dsh-tmp", ".venv", "venv", ".idea", ".vscode", "build", "dist",
 })
 IGNORE_GLOBS = ("*.pyc", "*.pyo", "*.egg-info")
 

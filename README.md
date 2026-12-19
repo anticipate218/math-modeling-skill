@@ -1,19 +1,65 @@
-# math-modeling-skill
+[![数学建模竞赛助手 · 从赛题拆解、模型求解到可视化与论文检验](assets/overview/poster.png)](assets/overview/poster.png)
+
+# math-modeling-skill · 数学建模竞赛助手
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-spec%20compliant-blue.svg)](https://agentskills.io/specification)
 [![CI](https://github.com/anticipate218/math-modeling-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/anticipate218/math-modeling-skill/actions/workflows/ci.yml)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](scripts/check_paper.py)
 
-一个给 AI 编码/科研助手用的 **数学建模竞赛技能**（Agent Skill）：把一道赛题变成一篇**评委愿意给高分的论文**。
+我把自己从审题到交稿的工作方法整理成了这个技能。每接到一问，我先确定要交付什么、用什么基线比较，再决定该跑哪段算法、画哪张图，以及怎样检验结论。这里收录了国赛 CUMCM、华为杯研赛和美赛 MCM/ICM 的建模与写作资料。
 
-覆盖三大赛事：**全国大学生数学建模竞赛（国赛 CUMCM）**、**中国研究生数学建模竞赛（华为杯研赛）**、**美国大学生数学建模竞赛（MCM/ICM 美赛）**。
+**[下载完整技能](https://github.com/anticipate218/math-modeling-skill/releases/download/v1.12.0/math-modeling-skill-v1.12.0.zip) · [安装指南](#安装) · [独立绘图包](https://github.com/anticipate218/math-modeling-skill/releases/download/v1.12.0/modeling-figures-v1.12.0.zip) · [绘图指南](references/figure-workflow.md) · [16 张通用图](assets/gallery/README.md) · [算法索引](references/algorithm-implementations.md)**
 
-> 它不是一个"自动写论文"的工具，而是一位**懂规则、懂评阅、懂建模流程的教练**：帮你审题选题、选对模型、把检验做扎实、把论文写到规范里，并在提交前逐项卡住那些"会直接出局"的红线。
+## 我怎样把模型结果画成论文图
 
-**English**: An agent skill for mathematical modeling competitions (China Undergraduate/Graduate MCM and COMAP MCM/ICM), providing workflow coaching from problem analysis to submission compliance, grounded in official rules and award-winning paper practices.
+做预测时，我把留出区间和朴素基线画在一起。做优化时，我想知道成本降了多少，又牺牲了哪个目标。做综合评价时，我会追问权重稍微一变，第一名还稳不稳。下面三张是我用合成数据做的范例，点击可查看原图。
+
+| 多目标优化 | 权重灵敏度 | 预测残差诊断 |
+|:---:|:---:|:---:|
+| [![Pareto 前沿](assets/gallery/optimization_pareto.png)](assets/gallery/optimization_pareto.png) | [![权重扰动与名次](assets/gallery/evaluation_weights_sensitivity.png)](assets/gallery/evaluation_weights_sensitivity.png) | [![残差分布与相关性](assets/gallery/forecast_residual_diagnostics.png)](assets/gallery/forecast_residual_diagnostics.png) |
+
+我给绘图流程单独做了一个 **`modeling-figures`** 包。已经装了完整技能就能直接用。只需要配图时，下载上面的独立绘图包，解压后将 `modeling-figures/` 整个目录放进助手的技能目录，保留顶层的 `SKILL.md`。两个包共用图例、绘图脚本和诊断方法。
+
+> 我有一张包含算法、训练种子、目标函数调用次数和最优可行值的表。请用数学建模绘图技能，按相同计算预算比较收敛速度和稳定性。给我可复现的脚本、图注和能插入论文的 PDF，单独报告没找到可行解的次数。
+
+在技能根目录执行下面的命令就能试画。出图用 NumPy、Matplotlib 3.6+、Pillow 9.1+ 和中文字体。已有图件可按输入顺序拼版。
+
+```bash
+python scripts/make_figures.py --only optimization --pdf --out build/figures
+python scripts/compose_figures.py build/figures/optimization_pareto.png build/figures/optimization_convergence.png --cols 2 --out build/optimization.png
+python scripts/plot_missing.py --pdf --diagnostics --out build/missing
+```
+
+### 一个实战例子 · 华为杯 2026 E 题
+
+我在做多模态情感识别时，把几个问题放到一张图里看。缺失率上升时，哪种输入对误差影响最大？如果缺的是一整段，位置和时长又有什么影响？最后，我把每次训练的得分也放在下面，方便判断变化有多稳定。
+
+[![验证集 728 条样本的九面板组图，依次展示缺失率曲线、块缺失热图和消融](assets/missing-modalities/missing-modalities.png)](assets/missing-modalities/missing-modalities.png)
+
+这次重画时，我发现旧热图把 AV 组 25 格里的 **10 个负差值**画成了零。现在我保留了符号，三张热图共用色阶。第一排阴影表示随机遮罩间的标准差，第三排横线表示训练种子间的标准差。[绘图口径与复现步骤](references/missing-modalities.md) · [缺失实验 CSV](assets/missing-modalities/robustness.csv) · [对比与消融 CSV](assets/missing-modalities/comparison.csv)
+
+<details>
+<summary>查看我拼在一起的两张测试集原图 · 输入掩码、预测密度和模型消融</summary>
+
+我把 727 条测试样本的结果单独排成一页。上半幅横向比较四个模型，下半幅看拿掉不同组件后的变化。环长做了组内归一化，只能在同一条件、同一指标内比较。这里保留原图，验证集汇总表不能重建测试集逐样本预测。
+
+[![华为杯测试集模型对比与消融原图拼版](assets/missing-modalities/test-gallery.png)](assets/missing-modalities/test-gallery.png)
+
+</details>
+
+<details>
+<summary>查看算法演示 · Shapley、Möbius、ECE、Brier 和线性 CKA</summary>
+
+我另外用 1,200 个合成样本演示如何拆解模态贡献、校准置信度和比较表征。图中数字只用于说明方法。[数学原理与文献](references/modality-diagnostics.md) · [可运行实现](examples/modality_diagnostics.py)
+
+[![合成数据的贡献、交互、可靠性曲线和 CKA 热图](assets/missing-modalities/diagnostics.png)](assets/missing-modalities/diagnostics.png)
+
+</details>
 
 ---
+
+**English**: An agent skill for mathematical modeling competitions (China Undergraduate/Graduate MCM and COMAP MCM/ICM), providing workflow coaching from problem analysis to submission compliance, grounded in official rules and award-winning paper practices.
 
 ## 目录结构
 
@@ -22,6 +68,9 @@ math-modeling-skill/
 ├── SKILL.md                      # 主控：全流程 7 步 + 官方评奖四维 + 红线 + Gotchas
 ├── INSTALL.md                    # 给 AI 助手看的安装说明（「一句话安装」链接的目标文档）
 ├── references/                   # 按需加载的详细资料（渐进式披露第二/三层）
+│   ├── figure-workflow.md        # 选图、误差线、拼版与复现
+│   ├── missing-modalities.md     # 缺模态实验与 CSV 接口
+│   ├── modality-diagnostics.md   # 贡献、校准和表征相似性
 │   ├── contests.md               # 三大竞赛规则对照（格式硬规则、AI 规定、官方链接）
 │   ├── model-library.md          # 模型方法库：赛题信号 → 方法 → 工具 → 陷阱
 │   ├── model-implementations.md  # 按题目类别的基线、改进阶梯和验证协议
@@ -37,12 +86,15 @@ math-modeling-skill/
 │   └── templates.md              # LaTeX 模板选择、编译与排版答疑
 ├── scripts/                      # check_paper / install_skill / validate_skill / download_templates 等
 ├── assets/
+│   ├── overview/                 # 技能总览海报
+│   ├── missing-modalities/       # 验证集汇总表、组图与合成示例
 │   ├── latex/                    # 两套并行的 LaTeX 模板（轻量自包含版 + full/ 完整文档类版）
-│   ├── gallery/                  # 16 张原创论文配图（固定种子，可逐字节复现）
+│   ├── gallery/                  # 16 张原创合成图（固定种子）
 │   ├── abstract-template.md      # 摘要模板（中文 + 英文 Summary Sheet）
 │   ├── cheatsheet.md             # 一页纸红线清单（可打印）
 │   └── paper-outline.md          # 可填空论文骨架
 ├── examples/
+│   ├── modality_diagnostics.py    # Shapley、Möbius、ECE、Brier、线性 CKA
 │   ├── algorithms/               # 17 个算法模块、260 个公开函数（仅依赖 numpy + 标准库）
 │   ├── run_algorithms.py         # 算法自检 + 黄金值回归
 │   ├── algorithms_golden.json    # 黄金值基线（CI 比对用）
@@ -106,7 +158,8 @@ git clone https://github.com/anticipate218/math-modeling-skill.git ~/.agents/ski
 
 | 用途 | 需要什么 |
 |---|---|
-| 文档、自检脚本（`scripts/`、`references/`、`assets/`） | 只有 **Python 3.9+**，纯标准库，不联网 |
+| 技能校验与论文文本自检 | Python 3.9+，读取 PDF 另需 pypdf |
+| 论文绘图与拼版 | NumPy、Matplotlib 3.6+、Pillow 9.1+、中文字体 |
 | 运行自带算法（`examples/algorithms/`） | 额外需要 **numpy**；**不需要** scipy / sklearn / pandas / statsmodels |
 | 真编译 LaTeX 模板（可选） | 本机有 TeX 发行版（MiKTeX 或 TeX Live） |
 
@@ -232,5 +285,7 @@ python examples/run_algorithms.py --module graphs --verbose   # 只跑一个模�
 ---
 
 ## 许可
+
+我在 v1.12.0 的技能安装包和研赛通用模板下载包中省略了五个商业字体文件。使用本机字体或模板自带的字体回落设置即可。此调整不改变 Git 源码树中的模板。
 
 [MIT](LICENSE) © 2026 anticipate218。本项目不隶属于任何竞赛组委会，规则整理仅供备赛参考，**参赛前请以当年官方文件为准**。随 `full/gmcm/` 附带的商业字体 `.ttf` 与 `full/hwcup2026/` 里的官方渲染图**不在 MIT 覆盖范围内**，详见 [`assets/latex/full/THIRD-PARTY.md`](assets/latex/full/THIRD-PARTY.md)。

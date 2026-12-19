@@ -273,7 +273,7 @@ python scripts/install_skill.py --target auto --force
 或者下载新版 Release ZIP 后：
 
 ```bash
-python scripts/install_skill.py --from-zip /path/to/math-modeling-skill-v1.11.1.zip --target auto --force
+python scripts/install_skill.py --from-zip /path/to/math-modeling-skill-v1.12.0.zip --target auto --force
 ```
 
 `--force` 只会覆盖**本技能的旧安装**（目标目录里必须有 `name: math-modeling-skill`
@@ -309,12 +309,12 @@ Remove-Item -Recurse -Force "<技能根>\math-modeling-skill"
 
 Release 页面：<https://github.com/anticipate218/math-modeling-skill/releases/latest>
 
-> **注意别下错包。** Release 里同时挂着技能包 `math-modeling-skill-v*.zip` 和四个模板包
-> `*-template.zip`。**只有 `math-modeling-skill-v*.zip` 是技能包**，其余四个是独立的
-> LaTeX 工程（体积大，因为研赛通用版那套装了中文字体），装进技能目录没有意义。
+> **注意别下错包。** Release 里同时挂着技能包 `math-modeling-skill-v*.zip`、独立绘图包 `modeling-figures-v*.zip` 和四个模板包
+> `*-template.zip`。**完整技能请选 `math-modeling-skill-v*.zip`**，四个模板包是独立的
+> LaTeX 工程。v1.12.0 的发行包不含研赛通用版的五个商业字体文件，缺省时模板会使用回落字体。
 > `--download` 开关已经只会挑 `math-modeling-skill-v*` 开头的资产。
 
-> 研赛通用版（`gmcm`）模板自带 5 个 `.ttf`（约 44 MB，商业字体，不在本仓库 MIT 授权内）。
+> Git 源码树中的研赛通用版（`gmcm`）模板自带 5 个 `.ttf`（约 44 MB，商业字体，不在本仓库 MIT 授权内）。
 > 不想使用就删掉它们，文档类会自动回落到 TeX Gyre + 系统字体；**不要把它们挪进子目录**。
 > 细节见 `<技能根>/math-modeling-skill/assets/latex/full/README.md`。
 

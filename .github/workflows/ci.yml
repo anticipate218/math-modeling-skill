@@ -73,6 +73,15 @@ jobs:
       - name: 配图数值内核自检（只需 numpy，不出图）
         run: python scripts/make_figures.py --self-test
 
+      - name: 缺模态实验、归因、校准、表征与拼图回归
+        run: |
+          python -m pip install --quiet "pillow>=9.1"
+          python examples/modality_diagnostics.py --self-test
+          python scripts/plot_missing.py --self-test
+          python scripts/compose_figures.py --self-test
+          python scripts/plot_missing.py --summary-only --out build/summary
+          python scripts/package_figures.py --out build/modeling-figures.zip
+
       - name: 校验评测用例为合法 JSON
         run: |
           python - <<'PY'

@@ -20,5 +20,7 @@
   {"id": "t19", "query": "帮我写一篇关于气候变化的科普文章", "should_trigger": false, "note": "near-miss：写作任务，非建模论文"},
   {"id": "t20", "query": "怎么把 matplotlib 的图导出成高分辨率 PDF", "should_trigger": false, "note": "near-miss：绘图技巧，属通用编程"},
   {"id": "t21", "query": "这道优化题想找开源求解器，GitHub 上哪个合适？论文里怎么写引用", "should_trigger": true, "note": "资源检索+引用规范诉求"},
-  {"id": "t22", "query": "推荐一个 Python 里好用的操作图结构的库", "should_trigger": false, "note": "near-miss：通用库推荐，非竞赛论文任务"}
+  {"id": "t22", "query": "推荐一个 Python 里好用的操作图结构的库", "should_trigger": false, "note": "near-miss：通用库推荐，非竞赛论文任务"},
+  {"id": "t23", "query": "帮我把数学建模论文的多种子消融和缺模态曲线排成一张图", "should_trigger": true, "note": "建模论文配图"},
+  {"id": "t24", "query": "把旅行照片拼一页做壁纸", "should_trigger": false, "note": "普通图片拼接"}
 ]

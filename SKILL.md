@@ -3,13 +3,13 @@ name: math-modeling-skill
 description: >-
   数学建模竞赛全流程助手：审题选题、模型选型与求解、结果检验（误差/灵敏度/稳健性）、论文写作与提交自检，
   覆盖国赛 CUMCM、研赛华为杯、美赛 MCM/ICM。当用户准备建模竞赛、写建模论文、问赛题思路、写摘要、
-  做灵敏度分析、选模型、检查论文格式或提交前自检时使用——即使没说"数学建模"三字也应使用。
+  做灵敏度分析、选模型、绘制建模论文图、拼接消融与缺模态实验图、检查论文格式或提交前自检时使用。
 license: MIT
 metadata:
   author: anticipate218
-  version: "1.11.1"
+  version: "1.12.0"
   language: zh-CN
-compatibility: 可选依赖 Python 3.9+；scripts/check_paper.py、scripts/check_latex.py、scripts/check_latex_full.py、scripts/download_templates.py 与 scripts/install_skill.py 仅用标准库（check_paper 读 PDF 需 pip install pypdf，check_latex 与 check_latex_full 需本机 TeX 发行版提供 xelatex/pdflatex）；scripts/make_figures.py 需 matplotlib，scripts/check_palette.py 与 examples/algorithms/ 需 numpy
+  compatibility: 可选依赖 Python 3.9+；scripts/check_paper.py、scripts/check_latex.py、scripts/check_latex_full.py、scripts/download_templates.py 与 scripts/install_skill.py 仅用标准库（check_paper 读 PDF 需 pip install pypdf，check_latex 与 check_latex_full 需本机 TeX 发行版提供 xelatex/pdflatex）；数值计算用 numpy，绘图用 matplotlib 3.6+、Pillow 9.1+ 和中文字体
 ---
 
 # 数学建模竞赛助手
@@ -82,6 +82,12 @@ compatibility: 可选依赖 Python 3.9+；scripts/check_paper.py、scripts/check
 
 写法要求：**给出具体数字和结论**，不要写"结果比较稳定"这种无信息的话。
 
+### 我怎样把检验结果画成论文图
+
+先用一句话明确读者需要判断什么。按 `references/figure-workflow.md` 选图、查数据、排版并核对图注。对已有图件先看缩略总览，按问题和数据划分分组。拼图保留完整坐标、图例和原始比例。只收到图片时，不反推精确数据或虚构区间。
+
+涉及缺失实验时先分清整路移除、随机遮挡与连续块缺失。曲线共用坐标，热图保留差值的正负号，重复遮罩与独立训练分别统计。使用 `references/missing-modalities.md` 核对 CSV，用 `references/modality-diagnostics.md` 区分模型贡献、校准和表征相似性。交付图、图注和重画命令，注明实测或合成数据。
+
 ## 第 6 步：写作
 
 论文结构骨架、各部分篇幅占比、真实章节标题样例见 `references/paper-structure.md`。
@@ -91,7 +97,7 @@ compatibility: 可选依赖 Python 3.9+；scripts/check_paper.py、scripts/check
 
 - **摘要最后写、最先定稿**。评委的第一印象来自摘要：每一问都要有"方法 + 具体结果 + 检验结论"。摘要里没有数字 = 摘要失败。
 - **先写正文再回填摘要数字**，定稿前逐句核对摘要与正文的一致性（问号顺序、数值、结论）。
-- **图表**：坐标轴写清物理量与单位；图例清晰；≥300 dpi；中文字体需显式设置否则乱码；关键结论标注在图上。图题在下、表题在上（遵循模板要求）。
+- **图表**：坐标轴写清物理量与单位；图例清晰；位图按最终尺寸检查分辨率，通常可从 300 dpi 起步；中文字体需显式设置否则乱码；关键结论标注在图上。图题在下、表题在上（遵循模板要求）。
 - **不要目录**（国赛规范明确正文不要目录），不要在第一页放个人/学校信息。
 - **语言**：中文题目用规范书面语（不用"我们组""感觉"）；美赛必须英文写作，且语法错误直接影响评级。
 - **篇幅**：正文写满但不要灌水——用模型论证、灵敏度、对比实验填充，而不是重复题目。
@@ -180,8 +186,11 @@ python scripts/check_paper.py paper.md --contest mcm       # 美赛
 | 要把模板按竞赛一键拷到工作目录、或打包成 zip 分发 | `scripts/download_templates.py`（`--contest` / `--out` / `--zip` / `--list` / `--fontset`） |
 | 模板改完后想确认还能不能编过、引用是否解析、AI 声明位置对不对 | `scripts/check_latex.py`（`--require` / `--self-test`） |
 | 改了完整文档类模板的 `.cls`/字体设置，要确认 Windows 字体缺失时还能编过 | `scripts/check_latex_full.py`（`--require` / `--only` / `--self-test`） |
+| 按问题选择图型、误差线、拼图与图注 | `references/figure-workflow.md`、`scripts/compose_figures.py` |
+| 重画缺失率曲线、连续块热图和消融对照 | `references/missing-modalities.md`、`scripts/plot_missing.py`、`assets/missing-modalities/` |
+| 分析 Shapley、Möbius、ECE、Brier 和线性 CKA | `references/modality-diagnostics.md`、`examples/modality_diagnostics.py` |
 | 要论文配图范本、图注写法与绘图规范 | `assets/gallery/`（先读 `assets/gallery/README.md`） |
-| 重新生成配图库或跑配图数值自检 | `scripts/make_figures.py`（`--dpi` / `--only` / `--self-test`） |
+| 重新生成配图库或跑配图数值自检 | `scripts/make_figures.py`（`--pdf` / `--dpi` / `--only` / `--self-test`） |
 | 检查配图配色是否对色觉障碍友好、灰度下是否还分得开 | `scripts/check_palette.py`（`--quiet` / `--self-test`） |
 | 写摘要 | `assets/abstract-template.md` |
 | 一页纸红线清单（可打印） | `assets/cheatsheet.md` |
@@ -189,4 +198,5 @@ python scripts/check_paper.py paper.md --contest mcm       # 美赛
 | 生成论文骨架 + 机械检查论文草稿 | `scripts/check_paper.py --init` / `scripts/check_paper.py` |
 | 校验技能自身结构（frontmatter/篇幅/文件引用） | `scripts/validate_skill.py` |
 | 用户要装/更新/换宿主重装这个技能，或问"技能目录在哪" | `INSTALL.md`（给助手看的安装流程）、`scripts/install_skill.py`（`--list-targets` / `--target auto` / `--force` / `--dry-run` / `--self-test`） |
+| 构建独立绘图包 | `scripts/package_figures.py`，入口源文件在 `packaging/modeling-figures.md` |
 | 了解本技能的触发评测方法 | `evals/README.md`、`evals/trigger-queries.json`、`evals/evals.json` |

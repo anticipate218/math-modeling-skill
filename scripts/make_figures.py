@@ -8,7 +8,7 @@
 用法:
     python scripts/make_figures.py                    # 输出到 assets/gallery/
     python scripts/make_figures.py --out out/figures  # 指定输出目录
-    python scripts/make_figures.py --dpi 300          # 指定分辨率（投稿常用 300）
+    python scripts/make_figures.py --pdf --dpi 300          # 指定分辨率（投稿常用 300）
     python scripts/make_figures.py --only pareto      # 只重生成文件名含该子串的图
     python scripts/make_figures.py --self-test        # 只跑数值自检，不出图
 
@@ -42,7 +42,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = REPO_ROOT / "assets" / "gallery"
 
 #: 中文字体候选；顺序即优先级，DejaVu Sans 仅作最后兜底（不含汉字，会出方框）
-CJK_FONT_CANDIDATES = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
+CJK_FONT_CANDIDATES = [
+    "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Noto Sans SC",
+    "PingFang SC", "Source Han Sans SC", "Noto Sans CJK JP",
+    "WenQuanYi Zen Hei", "DejaVu Sans",
+]
 
 # ------------------------------------------------------------------ 设计令牌
 #: Okabe-Ito 色盲友好配色的 7 个彩色（**已剔除黑色**）。
@@ -1201,6 +1205,11 @@ def _save(fig, out_dir: Path, name: str) -> None:
     """
     fig.savefig(out_dir / name, dpi=_DPI, bbox_inches="tight",
                 pad_inches=0.06, facecolor="white")
+    if _PDF:
+        with plt.rc_context({"pdf.fonttype": 42}):
+            fig.savefig((out_dir / name).with_suffix(".pdf"), dpi=_DPI,
+                        bbox_inches="tight", pad_inches=0.06, facecolor="white",
+                        metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -2009,6 +2018,7 @@ FIGURES: List[Tuple[str, object, str]] = [
 
 #: 当前分辨率，由 main() 根据 --dpi 设定，绘图函数通过它保存
 _DPI = FIG_DPI_DEFAULT
+_PDF = False
 
 #: 当前随机种子，由 main() 根据 --seed 设定；默认即 SEED，故默认输出与历史版本逐字节一致。
 #: 注意：`_self_test()` 刻意只读常量 SEED（不读本变量），以便 --seed 不影响自检期望值。
@@ -2193,12 +2203,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     参考:
         `references/model-library.md` §11 绘图硬要求。
     """
-    global _DPI, _SEED
+    global _DPI, _SEED, _PDF
     parser = argparse.ArgumentParser(
         prog="make_figures.py",
         description="生成数学建模竞赛论文配图库（原创合成数据，Agg 非交互后端）。")
     parser.add_argument("--out", default=None,
                         help="输出目录，默认 <仓库根>/assets/gallery")
+    parser.add_argument("--pdf", action="store_true", help="同时导出论文用 PDF")
     parser.add_argument("--dpi", type=int, default=FIG_DPI_DEFAULT,
                         help="输出分辨率，默认 %d（投稿建议 300）" % FIG_DPI_DEFAULT)
     parser.add_argument("--seed", type=int, default=SEED,
@@ -2228,6 +2239,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.seed != SEED:
         print("[提示] --seed 只重抽合成数据，图形结构不变；请据此重新核对图注中的数值。")
 
+    _PDF = args.pdf
     _DPI = max(72, min(600, int(args.dpi)))
     _SEED = int(args.seed)
     out_dir = Path(args.out).resolve() if args.out else DEFAULT_OUT

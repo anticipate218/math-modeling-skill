@@ -6,6 +6,8 @@
 
 ---
 
+我把选图、重复实验和拼版步骤写进了[论文绘图指南](../../references/figure-workflow.md)。需要用 CSV 重画缺失率与消融时，可以看[缺模态案例](../../references/missing-modalities.md)。
+
 ## 1. 版权与来源声明
 
 > 本目录所有图片由 `scripts/make_figures.py` 用合成数据生成，采用与仓库一致的 MIT 许可，可自由用于论文；不包含任何第三方论文的图片
@@ -68,6 +70,7 @@ python scripts/make_figures.py --self-test
 
 | 参数 | 默认 | 说明 |
 | --- | --- | --- |
+| `--pdf` | 关 | 在 PNG 旁输出同名 PDF，热图等栅格对象仍保持栅格 |
 | `--out DIR` | `<仓库根>/assets/gallery` | 输出目录，不存在会自动创建 |
 | `--dpi N` | `160` | 输出分辨率；内部限制在 72–600 之间 |
 | `--seed N` | `20240517` | 只重抽合成数据，不改变图形结构；`--self-test` 不受它影响 |
